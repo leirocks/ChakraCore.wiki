@@ -11,36 +11,36 @@ The key to make the software write barrier work correctly and stably is to make 
 ## Coding Rules
 
 1. Annotate all fields recycler allocated struct/class with "Field" macro like below. Please also annotate non-pointer as well, it is a no-op for now but can use to provide more information for precised GC in the future. If you believe a pointer field will not be pointing to recycler memory, or, if it's pointing to recycler memory but the target recycler memory lifetime is tracked specifically on another struct/class, you can explicitly mark this field with FieldNoBarrier, while won't do barrier bit updating while modifying this field.
-```c++
-    struct A
-    {
-        Field(int)              intField;
-        Field(int*)             intArray;
-        Field(Var)              aVar;
-        Field(Field(Var)*)      varArray;
-        FieldNoBarrier(char*)   buffer; // e.g: buffer is heap allocated
-    }
-```
+    ```c++
+        struct A
+        {
+            Field(int)              intField;
+            Field(int*)             intArray;
+            Field(Var)              aVar;
+            Field(Field(Var)*)      varArray;
+            FieldNoBarrier(char*)   buffer; // e.g: buffer is heap allocated
+        }
+    ```
 
 2. If your function receive a recycler pointer to update, please wrap the parameter with Field
-```c++
-    void UpdateSlot(Field(Var)* slots, int idx)
-    {
-        slots[idx] = RecyclerNew(...);
-    }
-```
+    ```c++
+        void UpdateSlot(Field(Var)* slots, int idx)
+        {
+            slots[idx] = RecyclerNew(...);
+        }
+    ```
 
 3. Use PointerValue() to cast a Field(T*) to T*, PointerValue() retrieves the pointer from "Field(T*)" type, no matter it is wrapped in smart pointer or not.
 
 4. Try the best to avoid 'plus Array' at the end of structure, if that's really necessary make sure #2 above is applied, also make sure the 'plus Array is annotated as Field(T*) [], eg:
-```c++
-    class ConcatStringMulti
-    {
-        ...
-        Field(uint) slotCount;
-        Field(JavascriptString*) m_slots[];   // These contain the child nodes.
-    };
-```
+    ```c++
+        class ConcatStringMulti
+        {
+            ...
+            Field(uint) slotCount;
+            Field(JavascriptString*) m_slots[];   // These contain the child nodes.
+        };
+    ```
 
 5. In the initialization list of constructor, if you have a write barrier pointer need to be initialized as null, use nullptr instead of NULL or 0. There's special overload to avoid unnecessary barrier update in this case.
 
