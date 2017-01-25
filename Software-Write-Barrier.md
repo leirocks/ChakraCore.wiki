@@ -53,10 +53,11 @@ In linux build, there is a clang plugin to help preventing missing annotations, 
 - JC, can you write this part
 
 ## Test Utilities
-Other than the plugin, there's runtime flags to help check if there's missing barrier. You can run your test with "-RecyclerConcurrentStress -RecyclerVerifyMark -KeepRecyclerTrackData" switches. Usually you'll get assertion for missing barrier. Sometimes you may get 'IsMarked()' assertion, some of such assertion can be false positive because of the conservative GC nature. 
+Other than the plugin, there's runtime flags to help check if there's missing barrier. 
+- You can run test with -VerifyBarrierBit switch. This records every write barrier pointer update, and do the verification during marking or verifying mark
+- You can additionally add "-RecyclerConcurrentStress -RecyclerVerifyMark" switches to make the issue easier to appear.
+- You can also additionally add -KeepRecyclerTrackData, which saves more tracking info to help the debugging.
+But to be noticed both -VerifyBarrierBit and -RecyclerVerifyMark can report false positives.
 
-If would like to test this with windows, here's the steps to enable it:
-
-1. run "jenkens\buildone.cmd x64 debug swb" to build the bits, the result is under Build\VcBuild.SWB\
-2. run tests with "-VerifyBarrierBit" switch, this will check if the barrier bit is set while marking/verifymark. To be noticed this can sometimes generate false positive report.
+If would like to test this with windows, run "jenkens\buildone.cmd x64 debug swb" to build the bits, the result will be under Build\VcBuild.SWB\
 
