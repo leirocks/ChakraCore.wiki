@@ -1,9 +1,11 @@
 
 ## Introduction
 The chakra implementation of concurrent GC do rescan the dirty pages to determine the newly added rooted objects during initial scan/mark. 
-On windows, the OS kernel provides a feature called Write Watch( we also call it hardware write barrier), which the system keeps track of the pages that are written to in the committed memory region. ChakraCore GC use this information to determine which pages are dirty and do rescan/mark on them. 
-On non-Windows platform the hardware write barrier is not available, so we use software write barrier to track the dirty pages. 
+- On windows, the OS kernel provides a feature called Write Watch( we also call it hardware write barrier), which the system keeps track of the pages that are written to in the committed memory region. ChakraCore GC use this information to determine which pages are dirty and do rescan/mark on them. 
+- On non-Windows platform the hardware write barrier is not available, so we use software write barrier to track the dirty pages. 
+
 In implementation of software write barrier ChakraCore uses a card table to map the whole address space, every page in the process has one byte in the card table corresponding to it. And all the recycler allocated non-Leaf struct have smart pointer wrapped to all its recycler pointer fields, while updating the pointer field, the smart pointer will update the corresponding byte in the card table which marking the page as dirty. 
+
 The key to make the software write barrier work correctly and stably is to make sure all necessary pointer fields are annotated with the smart pointer correctly. In order to achieve this, here's a few coding rules to obey:
 
 ## Coding Rules
