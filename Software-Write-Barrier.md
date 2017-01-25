@@ -55,5 +55,6 @@ Other than the plugin, there's runtime flags to help check if there's missing ba
 
 If would like to test this with windows, here's the steps to enable it:
 
-1. change #define GLOBAL_ENABLE_WRITE_BARRIER 0 to be 1 under _WIN32 and rebuild
-2. run tests with "-ForceSoftwareWriteBarrier" switch, this can be combined with the above stressing/verifying switches.
+1. run "jenkens\buildone.cmd x64 debug swb" to build the bits, the result is under Build\VcBuild.SWB\
+2. run tests with "-VerifyBarrierBit" switch, this will check if the barrier bit is set while marking/verifymark. To be noticed this can sometimes generate false positive report.
+
